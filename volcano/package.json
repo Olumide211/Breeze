@@ -1,0 +1,32 @@
+{
+  "name": "volcano-eruption",
+  "private": true,
+  "version": "1.0.0",
+  "description": "3 s vertical volcano eruption animation, three.js + Remotion",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "stills": "node scripts/render.mjs stills",
+    "render": "node scripts/render.mjs video",
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/render.mjs stills && node scripts/render.mjs video && node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/bundler": "^4.0.545",
+    "@remotion/cli": "^4.0.545",
+    "@remotion/renderer": "^4.0.545",
+    "@remotion/three": "^4.0.545",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.545",
+    "seedrandom": "^3.0.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/seedrandom": "^3.0.8",
+    "@types/three": "^0.187.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
