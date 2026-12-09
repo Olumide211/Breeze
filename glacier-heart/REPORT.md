@@ -61,6 +61,7 @@ s(T) is a PCHIP (Fritsch–Carlson) curve through the spec markers, rescaled to 
 ## Known issues
 - A faint concentric relief can still be seen far down the tunnel (wall geometry at 0.75 m ring spacing). The strong ring banding found in QC came from high-contrast world-space emissive noise compressing along the tube. It was fixed: the noise contrast fades with distance, world lookups are triplanar, and anti-tiling uses a random offset per cell.
 - Some cave and chamber shots look slightly soft and dark at the far end, where the near transmissive shell gives way to the cheaper far material.
+- At T = 3 the camera looks down the glacier at the cliff, so the rim forest (on the moraines, at least 100 m from the track) is mostly out of frame, and the aurora (placed beyond the cliff over the lake) is hidden behind it. The aurora is the main event of the lake shots instead.
 - Lake reflections are blurred on purpose and do not show fine detail of the sled.
 - Frame times on software WebGL are 5–40 s at 1080p. The real-time page needs a real GPU to run smoothly in either mode.
 
@@ -71,5 +72,6 @@ s(T) is a PCHIP (Fritsch–Carlson) curve through the spec markers, rescaled to 
 - **Frost coverage comes from fbm noise.** `glass_frosted_003`'s `_transmissive` map is flat white, so it cannot serve as alpha. Its diffuse is still used for the frost colour.
 - **Anisotropic filtering is capped at 2×.** At 8×, SwiftShader's software filtering of the grazing snow ground tripled the frame time for no visible difference at 1080p (measured: 38 s vs 21 s per glacier frame).
 - **The aurora is drawn as part of the sky:** in the opaque list straight after the background, with no depth test. Every ridge then occludes it, as it would at 100 km altitude.
+- **God rays fade with the moon's position on screen.** With the moon behind the camera, the radial blur washed the glacier opening into a flat, bright cyan. They are now only on when the moon is in or near frame (the lake shots). The glacier's visible sky is also graded darker and less saturated, so 0–8 s reads as a moonlit night.
 - **An `alimiter` (limit 0.12) runs before loudnorm,** so the two-pass loudnorm stays in linear mode instead of falling back to dynamic.
 - The page includes dev-only `?dbg=` look-development toggles. They are inactive unless the parameter is given and never used for the render.
