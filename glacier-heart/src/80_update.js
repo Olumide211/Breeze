@@ -23,7 +23,12 @@ function fogFor(T, camS) {
   const P = TL.PLACES;
   let a, b, t;
   if (T >= TL.EVENTS.breakout) { a = FOG_KEYS.lake; return { c: a[0], d: a[1], hd: a[2], base: 0 }; }
-  if (camS < P.mouth) return { c: FOG_KEYS.glacier[0], d: FOG_KEYS.glacier[1], hd: FOG_KEYS.glacier[2], base: TL.TRACK.point(Math.max(0, camS))[1] - 1 };
+  // glacier → cave: blended across the mouth (camS mouth − 5 … mouth + 8) so the 10× density step never pops
+  if (camS < P.mouth + 8 && T < 20) {
+    const g = FOG_KEYS.glacier, c = FOG_KEYS.cave, k = smoothstep(P.mouth - 5, P.mouth + 8, camS);
+    _fogA.set(g[0]); _fogB.set(c[0]); _fogA.lerp(_fogB, k);
+    return { c: _fogA.getHex(), d: lerp(g[1], c[1], k * k), hd: g[2] * (1 - k), base: TL.TRACK.point(Math.max(0, Math.min(camS, P.mouth)))[1] - 1 };
+  }
   // inside: blend by arc length between hall → tunnel → chamber
   if (camS < P.hallEnd - 20) { a = FOG_KEYS.cave; b = FOG_KEYS.cave; t = 0; }
   else if (camS < P.hallEnd + 10) { a = FOG_KEYS.cave; b = FOG_KEYS.tunnel; t = (camS - (P.hallEnd - 20)) / 30; }
@@ -47,7 +52,14 @@ function updateWorld(T, frame, ov = null) {
   const camInCave = camS > TL.PLACES.mouth && camS < TL.PLACES.wall && T < TL.EVENTS.breakout;
   POSE.camS = camS; POSE.camInCave = camInCave;
   setEnvironmentMode(camInCave ? 'cave' : 'exterior');
-  if (ENV_MODE === 'exterior') scene.backgroundIntensity = T < 20 ? 0.09 : 0.55;   // moonlit glacier sky: deeper than the lake's
+  // moonlit glacier sky (deeper than the lake's). Near the mouth it fades towards black: the transmissive walls refract
+  // the background, and inside the cave the background is the dark fog colour, so the swap would otherwise pop
+  if (ENV_MODE === 'exterior') scene.backgroundIntensity = T < 20 ? 0.09 * (1 - 0.92 * smoothstep(-9, 0, camS - TL.PLACES.mouth)) : 0.55;
+  // the exterior→cave environment swap is discrete: ramp both sides through a dim point at the mouth so it never pops
+  if (T < 20) {
+    const dm = camS - TL.PLACES.mouth;
+    scene.environmentIntensity = camInCave ? lerp(0.1, 0.38, smoothstep(0, 9, dm)) : lerp(0.55, 0.1, smoothstep(-7, 0, dm));
+  }
   // ---- visibility by section
   const exterior = T < 8.5 || T >= TL.EVENTS.breakout - 0.001;
   WORLD.glacierGroup.visible = T < 8.5;
@@ -59,7 +71,8 @@ function updateWorld(T, frame, ov = null) {
   // ---- lights
   const fl = SLED.flicker;
   LIGHTS.lantern.position.copy(flameW);
-  LIGHTS.lantern.intensity = (camInCave ? 7.5 : 5.5) * fl;
+  const mouthK = T < 20 ? smoothstep(-6, 3, camS - TL.PLACES.mouth) : (camInCave ? 1 : 0);   // 0 outside … 1 inside the mouth
+  LIGHTS.lantern.intensity = lerp(5.5, 7.5, mouthK) * fl;
   G.uLantern.value.copy(flameW);
   if (LAKE.mat) { LAKE.mat.uniforms.uLanternPower.value = fl; }
   SLED.glow.material.opacity = 0.75 + 0.25 * fl;
@@ -67,7 +80,7 @@ function updateWorld(T, frame, ov = null) {
   const fp = pose.pos;
   LIGHTS.moon.position.set(fp[0] + md.x * 150, fp[1] + md.y * 150, fp[2] + md.z * 150);
   LIGHTS.moon.target.position.set(fp[0], fp[1], fp[2]);
-  LIGHTS.moon.intensity = camInCave ? 0 : 1.7;
+  LIGHTS.moon.intensity = 1.7 * (1 - mouthK);   // fades across the mouth instead of switching off
   LIGHTS.moon.castShadow = !camInCave;
   ENV.moonMesh.position.copy(cp).addScaledVector(md, MOON_DIST);
   // ---- fog

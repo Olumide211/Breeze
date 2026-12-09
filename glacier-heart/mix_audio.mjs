@@ -124,7 +124,7 @@ function renderMix(cues) {
     f.push(`adelay=delays=${ms}|${ms}:all=1`);
     chains.push(`[${i}:a]${f.join(',')}[c${i}]`);
   });
-  const mix = `${cues.map((_, i) => `[c${i}]`).join('')}amix=inputs=${cues.length}:normalize=0:dropout_transition=0,apad=whole_dur=60,atrim=0:60,alimiter=limit=0.12:attack=2:release=120:level=false:asc=1[pre]`;  // peak control so the loudness gain stays linear
+  const mix = `${cues.map((_, i) => `[c${i}]`).join('')}amix=inputs=${cues.length}:normalize=0:dropout_transition=0,apad=whole_dur=60,atrim=0:60,alimiter=limit=0.095:attack=2:release=120:level=false:asc=1[pre]`;  // peak control so the loudness gain stays linear
   const graph = chains.concat(mix).join(';\n');
   fs.mkdirSync(path.join(ROOT, 'audio'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'audio/filter_graph.txt'), graph);

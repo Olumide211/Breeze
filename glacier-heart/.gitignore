@@ -6,3 +6,4 @@ tests/rings/
 tests/*.png
 audio/*.wav
 *.log
+render/*.mp4

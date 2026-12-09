@@ -97,7 +97,8 @@ function renderPost(T, frame, play = false) {
   _moonNdc.copy(ENV.moonMesh.position).project(camera);
   const onScreen = _moonNdc.z < 1 ? 1 - smoothstep(1.05, 1.5, Math.max(Math.abs(_moonNdc.x), Math.abs(_moonNdc.y))) : 0;
   POST.god.godRaysMaterial.weight = 0.12 * onScreen;
-  POST.godPass.enabled = exterior && ENV.moonMesh.visible && onScreen > 0;
+  // and only over the lake: on the glacier the moon sits behind the ice cliff, where unoccluded rays read as a wash
+  POST.godPass.enabled = exterior && ENV.moonMesh.visible && onScreen > 0 && T >= TL.EVENTS.breakout - 0.001;
   if (DEBUG_FLAG === 'noao') POST.ao.enabled = false;
   if (DEBUG_FLAG === 'nogod') POST.godPass.enabled = false;
   if (DEBUG_FLAG === 'noaurora') AURORA.group.visible = false;

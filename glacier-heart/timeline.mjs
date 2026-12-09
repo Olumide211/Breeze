@@ -336,7 +336,7 @@ export const EVENTS = {
 export function shardsCollected(T) { let n = 0; for (const s of SHARDS) if (s.T <= T + 1e-9) n++; return n; }
 
 // ------------------------------------------------------------------ exposure (pre tone-mapping)
-const EXPO_KEYS = [[0, 1.2], [5, 1.3], [6.3, 1.1], [6.9, 0.5], [7.6, 1.15], [18, 1.2], [32, 1.1], [40, 1.0], [44.3, 0.75], [44.6, 2.2], [46, 1.0], [54, 1.0], [56.6, 1.0]];
+const EXPO_KEYS = [[0, 1.2], [5, 1.3], [6.3, 1.45], [6.9, 1.6], [7.6, 1.4], [18, 1.2], [32, 1.1], [40, 1.0], [44.3, 0.75], [44.6, 2.2], [46, 1.0], [54, 1.0], [56.6, 1.0]];
 const expoCurve = pchip(EXPO_KEYS.map((k) => k[0]), EXPO_KEYS.map((k) => k[1]));
 export function exposureAt(T) {
   // the flash: an instant rise at 44.6 and a decay to 1.0 by 46 s
