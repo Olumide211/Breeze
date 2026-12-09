@@ -66,11 +66,11 @@ function buildShards() {
         vec3 p = position + dir * dr + vec3( 0.0, -2.2 * age * age, 0.0 );
         vec4 mv = viewMatrix * vec4( p, 1.0 );
         float k = age / life; vA = ( 1.0 - k ) * ( 1.0 - k ) * ( 0.6 + 0.4 * seed.y ); vRot = seed.z * 6.28 + age * 6.0;
-        gl_PointSize = clamp( ( 0.05 + 0.07 * seed.w ) * uScale * projectionMatrix[1][1] / -mv.z, 1.5, 48.0 );
+        gl_PointSize = clamp( ( 0.08 + 0.1 * seed.w ) * uScale * projectionMatrix[1][1] / -mv.z, 3.0, 64.0 );
         gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D uMap; varying float vA; varying float vRot;
       void main() { vec2 c = gl_PointCoord - 0.5; float cs = cos( vRot ), sn = sin( vRot ); c = mat2( cs, -sn, sn, cs ) * c;
-        float m = texture2D( uMap, c + 0.5 ).r; gl_FragColor = vec4( vec3( 0.55, 0.95, 1.0 ) * m * vA * 3.0, 1.0 ); }`,
+        float m = texture2D( uMap, c + 0.5 ).a; gl_FragColor = vec4( vec3( 0.55, 0.95, 1.0 ) * m * vA * 6.0, 1.0 ); }   // sprites are white RGB, shape in alpha`,
     transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fog: false,
   }));
   SHARDS.sparks.frustumCulled = false; SHARDS.group.add(SHARDS.sparks);

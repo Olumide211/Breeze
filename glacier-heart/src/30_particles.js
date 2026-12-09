@@ -118,10 +118,10 @@ function buildParticles() {
          float sl = pow( max( dot( N, normalize( Ll + V ) ), 0.0 ), 200.0 ) * uLanI * 30.0 / ( 1.0 + dl * dl );
          vI = sm + sl; vC = mix( vec3( 0.75, 0.88, 1.0 ), vec3( 1.0, 0.78, 0.5 ), sl / ( sm + sl + 1e-4 ) );
          vec4 mv = viewMatrix * vec4( position, 1.0 ); vD = -mv.z;
-         gl_PointSize = vI > 0.02 ? clamp( ( 0.02 + 0.03 * seed.w ) * uScale * projectionMatrix[1][1] / max( vD, 0.1 ) * ( 0.6 + 0.4 * min( vI, 2.0 ) ), 0.0, 22.0 ) : 0.0;
+         gl_PointSize = vI > 0.02 ? clamp( ( 0.03 + 0.045 * seed.w ) * uScale * projectionMatrix[1][1] / max( vD, 0.1 ) * ( 0.6 + 0.4 * min( vI, 2.0 ) ), 0.0, 32.0 ) : 0.0;
          gl_Position = projectionMatrix * mv; }`,
       `uniform sampler2D uMap; uniform float uI; varying float vI; varying vec3 vC; varying float vD; ${FOG_GLSL}
-       void main() { float m = texture2D( uMap, gl_PointCoord ).r; gl_FragColor = vec4( vC * m * min( vI, 3.0 ) * uI * 1.6 * ( 1.0 - fogF( vD ) ), 1.0 ); }`, u));
+       void main() { float m = texture2D( uMap, gl_PointCoord ).a; gl_FragColor = vec4( vC * m * min( vI, 3.0 ) * uI * 4.0 * ( 1.0 - fogF( vD ) ), 1.0 ); }   // star shape lives in alpha`, u));
     m.name = name; m.renderOrder = 6; PART.fogged.push(m);
     return m;
   };
