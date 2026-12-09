@@ -161,14 +161,14 @@ function buildGlacier() {
     const k = smoothstep(0.3, 4.5, cd);
     return [lerp(1, 0.16, k), lerp(1, 0.42, k), lerp(1, 0.85, k)];
   });
-  const near = new THREE.Mesh(nearG, snowMat); near.receiveShadow = true; WORLD.glacierGroup.add(near);
+  const near = new THREE.Mesh(nearG, snowMat); near.name = 'nearSnow'; near.receiveShadow = true; WORLD.glacierGroup.add(near);
   // ---------------- far terrain (25 m grid), slightly lowered under the near patch
   const farG = heightfield(-3600, 3600, -4400, 2600, 25, (x, z) => {
     let h = terrainHeight(x, z);
     if (x > -250 && x < 250 && z > -90 && z < 165) h -= 1.5;
     return h;
   });
-  const far = new THREE.Mesh(farG, farMat); far.receiveShadow = true; WORLD.ext.add(far);
+  const far = new THREE.Mesh(farG, farMat); far.name = 'farTerrain'; far.receiveShadow = true; WORLD.ext.add(far);
 
   // ---------------- ice cliff with the cave mouth (16 m arch, 9 m high)
   const sM = P.mouth, pM = TL.TRACK.point(sM), tM = TL.TRACK.tangent(sM), rM = TL.TRACK.rightV(sM);
@@ -182,7 +182,7 @@ function buildGlacier() {
   const origin = new THREE.Vector3(pM[0], pM[1], pM[2]);
   const cliff = cliffWithArch({ origin, right: new THREE.Vector3(rM[0], 0, rM[2]), normal: new THREE.Vector3(-tM[0], 0, -tM[2]).normalize(), u0: -190, u1: 190, v0: -4, v1: 50, step: 1.0,
     archW: profM.W, archH: profM.H, archYc: profM.Yc, amp: 1.3, curve: 0.0016, seed: 31, mat: cliffMat });
-  WORLD.glacierGroup.add(cliff);
+  cliff.name = 'cliff'; WORLD.glacierGroup.add(cliff);
   // framing rock (tinted mountainside sections) left and right of the arch, boulders at the foot
   const fr = [];
   const place = (u, v, back, ry, s) => { const x = pM[0] + rM[0] * u - tM[0] * back, z = pM[2] + rM[2] * u - tM[2] * back; return trs(x, pM[1] + v, z, ry, s); };

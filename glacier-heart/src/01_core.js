@@ -47,7 +47,7 @@ renderer.toneMapping = THREE.NoToneMapping;          // ACES Filmic + animated e
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = true;
-const MAX_ANISO = PARAMS.get('dbg') === 'noaniso' ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const MAX_ANISO = /^aniso\d$/.test(PARAMS.get('dbg') || '') ? +PARAMS.get('dbg').slice(5) : PARAMS.get('dbg') === 'noaniso' ? 1 : Math.min(2, renderer.capabilities.getMaxAnisotropy());   // 2×: software (SwiftShader) anisotropic filtering of grazing ground costs up to 3× the frame time at 8×, for no visible gain at 1080p
 
 // ---------------------------------------------------------------- global uniforms (shared by patched materials)
 const G = {

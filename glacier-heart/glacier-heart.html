@@ -83,7 +83,7 @@ renderer.toneMapping = THREE.NoToneMapping;          // ACES Filmic + animated e
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = true;
-const MAX_ANISO = PARAMS.get('dbg') === 'noaniso' ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const MAX_ANISO = /^aniso\d$/.test(PARAMS.get('dbg') || '') ? +PARAMS.get('dbg').slice(5) : PARAMS.get('dbg') === 'noaniso' ? 1 : Math.min(2, renderer.capabilities.getMaxAnisotropy());   // 2×: software (SwiftShader) anisotropic filtering of grazing ground costs up to 3× the frame time at 8×, for no visible gain at 1080p
 
 // ---------------------------------------------------------------- global uniforms (shared by patched materials)
 const G = {
@@ -1039,14 +1039,14 @@ function buildGlacier() {
     const k = smoothstep(0.3, 4.5, cd);
     return [lerp(1, 0.16, k), lerp(1, 0.42, k), lerp(1, 0.85, k)];
   });
-  const near = new THREE.Mesh(nearG, snowMat); near.receiveShadow = true; WORLD.glacierGroup.add(near);
+  const near = new THREE.Mesh(nearG, snowMat); near.name = 'nearSnow'; near.receiveShadow = true; WORLD.glacierGroup.add(near);
   // ---------------- far terrain (25 m grid), slightly lowered under the near patch
   const farG = heightfield(-3600, 3600, -4400, 2600, 25, (x, z) => {
     let h = terrainHeight(x, z);
     if (x > -250 && x < 250 && z > -90 && z < 165) h -= 1.5;
     return h;
   });
-  const far = new THREE.Mesh(farG, farMat); far.receiveShadow = true; WORLD.ext.add(far);
+  const far = new THREE.Mesh(farG, farMat); far.name = 'farTerrain'; far.receiveShadow = true; WORLD.ext.add(far);
 
   // ---------------- ice cliff with the cave mouth (16 m arch, 9 m high)
   const sM = P.mouth, pM = TL.TRACK.point(sM), tM = TL.TRACK.tangent(sM), rM = TL.TRACK.rightV(sM);
@@ -1060,7 +1060,7 @@ function buildGlacier() {
   const origin = new THREE.Vector3(pM[0], pM[1], pM[2]);
   const cliff = cliffWithArch({ origin, right: new THREE.Vector3(rM[0], 0, rM[2]), normal: new THREE.Vector3(-tM[0], 0, -tM[2]).normalize(), u0: -190, u1: 190, v0: -4, v1: 50, step: 1.0,
     archW: profM.W, archH: profM.H, archYc: profM.Yc, amp: 1.3, curve: 0.0016, seed: 31, mat: cliffMat });
-  WORLD.glacierGroup.add(cliff);
+  cliff.name = 'cliff'; WORLD.glacierGroup.add(cliff);
   // framing rock (tinted mountainside sections) left and right of the arch, boulders at the foot
   const fr = [];
   const place = (u, v, back, ry, s) => { const x = pM[0] + rM[0] * u - tM[0] * back, z = pM[2] + rM[2] * u - tM[2] * back; return trs(x, pM[1] + v, z, ry, s); };
@@ -2856,6 +2856,7 @@ function updateWorld(T, frame, ov = null) {
     CAVE.chunks.forEach((c) => c.group.traverse((o) => { if (!o.isMesh || o.isInstancedMesh) return; const m = o.material; if (DEBUG_FLAG === 'noenv') { m.envMapIntensity = 0; return; } ({ notex: ['map', 'normalMap', 'roughnessMap', 'specularIntensityMap', 'thicknessMap', 'emissiveMap', 'metalnessMap', 'ib'], notexmap: ['map', 'ib'], notexnor: ['normalMap'], notexaux: ['roughnessMap', 'specularIntensityMap'], notexfbm: ['thicknessMap', 'emissiveMap'] })[DEBUG_FLAG].forEach((k) => { const t = m[k]; if (t && !seen.has(t)) { seen.add(t); t.image = cv; t.needsUpdate = true; } }); const ib = m.userData.patch && m.userData.patch.iceBody; if (['notex', 'notexmap'].includes(DEBUG_FLAG) && ib && ib.map && !seen.has(ib.map)) { seen.add(ib.map); ib.map.image = cv; ib.map.needsUpdate = true; } })); }
   if (DEBUG_FLAG === 'flatgfbm' && !CAVE._fg) { CAVE._fg = true; const d = new Uint8Array(16).fill(128); const t = new THREE.DataTexture(d, 2, 2); t.needsUpdate = true; G.gFbm.value = t; }
   if (DEBUG_FLAG === 'nostrips') CAVE.chunks.forEach((c) => c.group.traverse((o) => { if (o.isInstancedMesh && o.geometry.type === 'BoxGeometry') o.visible = false; }));
+  if (DEBUG_FLAG.startsWith('hide:')) { const names = DEBUG_FLAG.slice(5).split('+'); scene.traverse((o) => { if (o !== scene && names.includes(o.name)) o.visible = false; }); if (!window.__sceneNames) window.__sceneNames = scene.children.map((c) => c.name + ':' + c.type + ':' + c.children.length); }
   if (DEBUG_FLAG === 'flatcave' && !CAVE._flat) { CAVE._flat = true; const fm = new THREE.MeshStandardMaterial({ color: 0x6699cc, roughness: 0.8 }); CAVE.chunks.forEach((c) => c.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) o.material = fm; })); }
   if (DEBUG_FLAG === 'nopool') for (const l of LIGHTS.pool) l.intensity = 0;
   if (DEBUG_FLAG === 'noinner') CAVE.chunks.forEach((c) => c.group.children.forEach((ch) => { if (ch.material && ch.material.name === 'iceInner') ch.visible = false; }));
