@@ -24,7 +24,7 @@ function terrainHeight(x, z) {
   const mtn = mountainHeight(x, z);
   if (!_mouthPlane) { const s = TL.PLACES.mouth, p = TL.TRACK.point(s), t = TL.TRACK.tangent(s); _mouthPlane = { p, t }; }
   // behind the ice cliff (inside the glacier, where the cave runs) the valley ground is sunk out of the way
-  const behind = (x - _mouthPlane.p[0]) * _mouthPlane.t[0] + (z - _mouthPlane.p[2]) * _mouthPlane.t[2] > -0.5;
+  const behind = (x - _mouthPlane.p[0]) * _mouthPlane.t[0] + (z - _mouthPlane.p[2]) * _mouthPlane.t[2] > 3.0;   // the ground runs on under the cave floor's first metres, so no gap shows at the threshold
   if (z > -100 && behind) return Math.max(_mouthPlane.p[1] - 40, mtn);
   if (z > -100) {
     // valley glacier approach
@@ -102,7 +102,7 @@ function instanceModel(name, list, { tint = null, snow = null, castShadow = fals
     if (snow) patchMaterial(mat, { snow, key: name + 'snow' });
     const im = new THREE.InstancedMesh(geo, mat, list.length);
     list.forEach((m, i) => im.setMatrixAt(i, m));
-    im.computeBoundingSphere(); im.castShadow = castShadow; im.receiveShadow = true;
+    im.name = name; im.computeBoundingSphere(); im.castShadow = castShadow; im.receiveShadow = true;
     parent.add(im); out.push(im);
   });
   return out;
@@ -156,7 +156,9 @@ function buildGlacier() {
   WORLD.mats = { snowMat, farMat };
 
   // ---------------- near valley terrain (1.5 m grid) with crevasses (vertex colour → blue ice)
-  const nearG = heightfield(-260, 260, -100, 170, 1.5, terrainHeight, (x, z) => {
+  // starts one row in front of z = -100: that row is the glacier body (80 m), and the step up to it from the sunk ground
+  // behind the cliff made a vertical wall straight across the cave tube
+  const nearG = heightfield(-260, 260, -98.5, 170, 1.5, terrainHeight, (x, z) => {
     const tp = trackAtZ(Math.min(z, 60)); const cd = crevasseDepth(x, z, x - tp[0]);
     const k = smoothstep(0.3, 4.5, cd);
     return [lerp(1, 0.16, k), lerp(1, 0.42, k), lerp(1, 0.85, k)];
@@ -168,20 +170,36 @@ function buildGlacier() {
     if (x > -250 && x < 250 && z > -90 && z < 165) h -= 1.5;
     return h;
   });
+  {
+    // The 25 m grid cannot follow the cliff line: between its rows at z = -75 (approach ground) and z = -100 (glacier
+    // body, 80 m) it made a slope that stood in front of the ice cliff, buried the arch and cut through the tube. Drop
+    // every far triangle lying wholly on the near patch within the cliff's span; the near patch and the cliff cover it.
+    const pm = TL.TRACK.point(P.mouth), rm = TL.TRACK.rightV(P.mouth), pa = farG.attributes.position, ix = farG.index.array, keep = [];
+    const under = (k) => { const x = pa.getX(k), z = pa.getZ(k); return x > -250.01 && x < 250.01 && z > -100.01 && z < 165 && Math.abs((x - pm[0]) * rm[0] + (z - pm[2]) * rm[2]) < 185; };
+    for (let k = 0; k < ix.length; k += 3) if (!(under(ix[k]) && under(ix[k + 1]) && under(ix[k + 2]))) keep.push(ix[k], ix[k + 1], ix[k + 2]);
+    farG.setIndex(keep);
+  }
   const far = new THREE.Mesh(farG, farMat); far.name = 'farTerrain'; far.receiveShadow = true; WORLD.ext.add(far);
 
   // ---------------- ice cliff with the cave mouth (16 m arch, 9 m high)
   const sM = P.mouth, pM = TL.TRACK.point(sM), tM = TL.TRACK.tangent(sM), rM = TL.TRACK.rightV(sM);
   const profM = TL.caveProfile(sM + 0.01);
-  const cliffMat = new THREE.MeshStandardMaterial({
-    map: tex(k3Paths('ice_001').diff, { srgb: true, repeat: [1, 1] }), color: new THREE.Color(0xa8d4ff),
-    normalMap: tex(k3Paths('ice_001').nor), roughnessMap: iceAuxClone('ice_001', [1, 1]), roughness: 0.7,
-    emissive: new THREE.Color(0x2f86d0), emissiveIntensity: 2.2, envMapIntensity: 2.4,
-  });
-  patchMaterial(cliffMat, { snow: { amount: 1, th: 0.55, scale: 0.25 }, sparkle: 0.5, antiTile: true, emissiveFbm: { scale: 0.03, amount: 0.7 }, key: 'cliff' });
+  // the lake terminus is seen from far away at night and carries a strong glow; the mouth cliff is seen from a few
+  // metres in moonlight and the lantern, so it gets a much lower glow and reflection
+  const makeCliffMat = (emI, env, color, key) => {
+    const m = new THREE.MeshStandardMaterial({
+      map: tex(k3Paths('ice_001').diff, { srgb: true, repeat: [1, 1] }), color: new THREE.Color(color),
+      normalMap: tex(k3Paths('ice_001').nor), roughnessMap: iceAuxClone('ice_001', [1, 1]), roughness: 0.7,
+      emissive: new THREE.Color(0x2f86d0), emissiveIntensity: emI, envMapIntensity: env,
+    });
+    patchMaterial(m, { snow: { amount: 1, th: 0.55, scale: 0.25 }, sparkle: 0.5, antiTile: true, emissiveFbm: { scale: 0.03, amount: 0.7 }, key });
+    return m;
+  };
+  const cliffMat = makeCliffMat(2.2, 2.4, 0xa8d4ff, 'cliff');
+  const mouthCliffMat = makeCliffMat(0.28, 0.9, 0x7fb4e6, 'cliffMouth');
   const origin = new THREE.Vector3(pM[0], pM[1], pM[2]);
   const cliff = cliffWithArch({ origin, right: new THREE.Vector3(rM[0], 0, rM[2]), normal: new THREE.Vector3(-tM[0], 0, -tM[2]).normalize(), u0: -190, u1: 190, v0: -4, v1: 50, step: 1.0,
-    archW: profM.W, archH: profM.H, archYc: profM.Yc, amp: 1.3, curve: 0.0016, seed: 31, mat: cliffMat });
+    archW: profM.W, archH: profM.H, archYc: profM.Yc, amp: 1.3, curve: 0.0016, seed: 31, mat: mouthCliffMat });
   cliff.name = 'cliff'; WORLD.glacierGroup.add(cliff);
   // framing rock (tinted mountainside sections) left and right of the arch, boulders at the foot
   const fr = [];

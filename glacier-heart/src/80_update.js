@@ -58,7 +58,11 @@ function updateWorld(T, frame, ov = null) {
   // the exterior→cave environment swap is discrete: ramp both sides through a dim point at the mouth so it never pops
   if (T < 20) {
     const dm = camS - TL.PLACES.mouth;
-    scene.environmentIntensity = camInCave ? lerp(0.1, 0.38, smoothstep(0, 9, dm)) : lerp(0.55, 0.1, smoothstep(-7, 0, dm));
+    // the cave's ice reads almost entirely through its environment map, so the tunnel seen through the arch needs the
+    // cave environment before the camera crosses the mouth plane: fade the exterior map out, swap at zero, fade in
+    if (dm > 30) { /* well inside (or PLAY past the cave): keep the mode's own map */ }
+    else if (dm < -8) { scene.environment = ENV.ext; scene.environmentIntensity = lerp(0.55, 0, smoothstep(-18, -8, dm)); }
+    else { scene.environment = ENV.cave; scene.environmentIntensity = lerp(0, 0.38, smoothstep(-8, 7, dm)); }
   }
   // ---- visibility by section
   const exterior = T < 8.5 || T >= TL.EVENTS.breakout - 0.001;
