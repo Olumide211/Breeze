@@ -88,10 +88,16 @@ function focusFor(T) {
   return [d, range];
 }
 
+const _moonNdc = new THREE.Vector3();
 function renderPost(T, frame, play = false) {
   if (!play && T >= TL.EVENTS.fade[1]) { renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(); return; }   // exactly black after the fade
   const exterior = !POSE.camInCave;
-  POST.godPass.enabled = exterior && ENV.moonMesh.visible;
+  // god rays only when the moon is on (or just off) screen: with the source behind or far outside the frame the
+  // radial blur smears the whole sky and snow into a flat, bright wash
+  _moonNdc.copy(ENV.moonMesh.position).project(camera);
+  const onScreen = _moonNdc.z < 1 ? 1 - smoothstep(1.05, 1.5, Math.max(Math.abs(_moonNdc.x), Math.abs(_moonNdc.y))) : 0;
+  POST.god.godRaysMaterial.weight = 0.12 * onScreen;
+  POST.godPass.enabled = exterior && ENV.moonMesh.visible && onScreen > 0;
   if (DEBUG_FLAG === 'noao') POST.ao.enabled = false;
   if (DEBUG_FLAG === 'nogod') POST.godPass.enabled = false;
   if (DEBUG_FLAG === 'noaurora') AURORA.group.visible = false;

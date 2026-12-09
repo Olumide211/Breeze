@@ -174,9 +174,9 @@ function buildGlacier() {
   const sM = P.mouth, pM = TL.TRACK.point(sM), tM = TL.TRACK.tangent(sM), rM = TL.TRACK.rightV(sM);
   const profM = TL.caveProfile(sM + 0.01);
   const cliffMat = new THREE.MeshStandardMaterial({
-    map: tex(k3Paths('ice_001').diff, { srgb: true, repeat: [1, 1] }), color: new THREE.Color(0xcfe6ff),
+    map: tex(k3Paths('ice_001').diff, { srgb: true, repeat: [1, 1] }), color: new THREE.Color(0xa8d4ff),
     normalMap: tex(k3Paths('ice_001').nor), roughnessMap: iceAuxClone('ice_001', [1, 1]), roughness: 0.7,
-    emissive: new THREE.Color(0x2a74b0), emissiveIntensity: 1.0, envMapIntensity: 1.9,
+    emissive: new THREE.Color(0x2f86d0), emissiveIntensity: 2.2, envMapIntensity: 2.4,
   });
   patchMaterial(cliffMat, { snow: { amount: 1, th: 0.55, scale: 0.25 }, sparkle: 0.5, antiTile: true, emissiveFbm: { scale: 0.03, amount: 0.7 }, key: 'cliff' });
   const origin = new THREE.Vector3(pM[0], pM[1], pM[2]);

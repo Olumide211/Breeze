@@ -47,6 +47,7 @@ function updateWorld(T, frame, ov = null) {
   const camInCave = camS > TL.PLACES.mouth && camS < TL.PLACES.wall && T < TL.EVENTS.breakout;
   POSE.camS = camS; POSE.camInCave = camInCave;
   setEnvironmentMode(camInCave ? 'cave' : 'exterior');
+  if (ENV_MODE === 'exterior') scene.backgroundIntensity = T < 20 ? 0.09 : 0.55;   // moonlit glacier sky: deeper than the lake's
   // ---- visibility by section
   const exterior = T < 8.5 || T >= TL.EVENTS.breakout - 0.001;
   WORLD.glacierGroup.visible = T < 8.5;

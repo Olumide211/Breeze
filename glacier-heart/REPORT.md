@@ -1,0 +1,75 @@
+# GLACIER HEART: build report
+
+## Build time
+| | UTC |
+|---|---|
+| Start (`date` at the first command) | **2026-12-08 21:43:35** |
+| End (after the final checks) | **@@END@@** |
+| Total wall-clock | **@@TOTAL@@** |
+
+The machine has 4 CPU cores and no GPU. All rendering ran on headless Chromium with SwiftShader (software WebGL2) at native 1920×1080, with nothing upscaled. The final 1800 frames took @@RENDERTIME@@ with 3 render workers.
+
+## Deliverables
+| File | What |
+|---|---|
+| `glacier-heart.html` | The single-file page: inline CSS and one module script in commented sections, built by `node build.mjs` from `src/`. Its import map pins `three@0.170.0`, `postprocessing@6.36.7` and `n8ao@1.9.4`, served from `./vendor/`. Modes: CINEMATIC (default) and PLAY (C toggles). Parameters: `?t=`, `?render=1` (`window.renderFrame(n)`). |
+| `render/glacier-heart.mp4` | 1920×1080, 30 fps, 1800 frames, H.264 (`-preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart`), AAC 192k, 48 kHz stereo. Sound effects only, no music. |
+| `timeline.mjs` | The shared, pure timeline module, imported by both the page and Node. It holds the PRNG (`mulberry32(0x61AC1E)`), noise, the track spline with true arc length, s(T) (PCHIP), weave, bank, exposure, events, cave profile, sled pose and shard times. |
+| `render.mjs` | Puppeteer frame capture (`frames`, resumable and split across workers), `stills`, `motion`, `check` (determinism) and `encode` (video, then mux with the mix). |
+| `mix_audio.mjs` → `audio/cues.json`, `audio/mix.wav` | Cue sheet generated from `timeline.mjs` events (108 cues), an ffmpeg mix and a two-pass loudnorm. |
+| `stills/` | Two QC passes (`qc_pass1/`, `qc_pass2/`) and `final_<T>.png` taken from the final render. |
+| `audio/mix_spectrogram.png`, `audio/mix_waveform.png` | Audio QC images. |
+| `PLAN.md` | The plan written before the build. |
+| `tests/play_test.mjs`, `tests/prof.mjs` | Headless PLAY-mode smoke test and per-section frame-time probe. |
+
+## What was built, per section
+Section boundaries come from the true arc lengths of the track (`TL.SECTIONS`):
+
+| Sec | T (s) | s (m) | Built |
+|---|---|---|---|
+| A Glacier approach | 0–6.0 | 0–78.9 | Snow valley heightfield (`snow_02`, anti-tiled, fbm tint, sparkle) with blue-ice crevasses. Far terrain (`dark_rock`, aerial snow on top). The ice cliff with its 16 m arch, framed by `mountainside` sections, with boulders, seracs and a rim forest of saplings, dead trunks, stumps and branches. Falling snow is closed form in the vertex shader. The sled has a swinging lantern (pendulum table) and closed-form runner spray. The HUD fades in at 1–2 s. |
+| B Cave mouth + hall | 6.0–18.0 | 78.9–252 | Banked cave tube in 10.5 m chunks. A transmissive `ice_001` shell (near, dithered crossfade to a standard "far" twin) sits over an opaque inner shell with fbm subsurface glow. Bubbles, Worley crack planes, emissive fracture strips, frost rim (`glass_frosted_003`), floor (`ice_002`, snow drifts). Three moulins: an ice column, a sky disc, a volumetric dust cone, a conforming snow pool and 420 dust motes, plus moving spot lights at the light-shaft times 9.3 / 12.2 / 15.3 s. |
+| C Banked tunnel | 18.0–32.0 | 252–573 | A narrower, faster tunnel with the three bank peaks (21.9 / 26.0 / 29.6 s, the camera rolling at 0.7 × bank), outside-runner spray flares at more than 12° of bank, and cave motes and glints. |
+| D Crystal chamber | 32.0–43.5 | 573–724 | A tall chamber with icicle chandeliers, crystal clusters and floor caustics. Icicle falls F1 (detach 35.85, hit 36.2) and F2 (40.7 / 41.0) shatter into instanced fragments. The ice wall gets pre-cracks from 39 s, cracks at 41.8 / 42.9 / 43.8 and a glow at 44.3. |
+| E Gate, breakout, lake | 43.5–54.0 | 724–1010 | The breakout at 44.6 s: 3200 instanced breakout fragments, 640 shatter fragments, a powder burst, a light flash, CA and bloom kick, and the cave environment switching to the exterior. The lake is a Reflector mirror with a custom shader: a Poisson blur that grows with roughness and distance, a parallax ice body, cracks, snow patches and scratches. Also rock islets, ice plates, drift streaks (12k instanced), the moon, and six aurora curtains drawn as part of the sky. |
+| F Glide + pull-back | 54.0–57.0 | 1010–1040 | Deceleration and the camera pull-back. The HUD fades out at 53.5–54.5, then the picture fades to black at 56.6–57.0. |
+| Title | 57.0–60.0 | — | Pure black. "GLACIER HEART" (Cinzel 600, tracking 0.30 → 0.315 em, halo and glow) from 57.4, full at 58.6. The credit "Breeze × Opus 5.5" (Marcellus) runs 58.6–59.4. |
+
+All 16 shards are twisted-octahedron crystals with a core, glow and halo sprites and 48 closed-form glint sparks each, placed at `sledPose(T_i)` and collected with a pickup flash. The HUD counter reads `SHARDS nn / 16`.
+
+Post chain (pmndrs `postprocessing`): HalfFloat composer, then N8AO (half res), Bloom (mipmap blur), GodRays (exterior only), DOF (world-space focus) with the grade, chromatic aberration (peaking at the breakout), then SMAA. The grade does exposure from `TL.exposureAt`, a cool white balance, Hill ACES, split tone, saturation, contrast, vignette and grain seeded per frame.
+
+**PLAY mode** (C): steer with A/D or the arrows, boost with Space (energy drains in 3 s and recharges in 5 s), R to restart. It has section target speeds, curvature drift, wall scrapes (−15 % speed, a bounce and shake), falling icicle obstacles, the wall break, 16 main shards plus seeded extras with a combo, finishing at s = 1015 with the best score in localStorage. Live audio uses WebAudio (loops whose gains follow section and speed, plus event shots).
+
+## Speed curve
+s(T) is a PCHIP (Fritsch–Carlson) curve through the spec markers, rescaled to the true arc lengths of the track. It is continuous and never negative: the largest change between 5 ms samples is 0.077 m/s. **Max 34.7 m/s at T = 48.95 s**; min 5.5 m/s (at 57.0, where the picture is already black).
+
+| T (s) | s (m) | v (m/s) | km/h | section |
+|---|---|---|---|---|
+@@SPEED@@
+
+## Audio
+- 108 cues are generated from `timeline.mjs` events, so start times are computed, not copied. They are mixed with ffmpeg: `atrim`, `aformat`, `volume`, `afade`, `lowpass`, equal-power `pan`, `adelay` (ms), `-stream_loop -1` for loops, `amix=normalize=0`, then `apad`/`atrim` to exactly 60.000 s. Mastering is a safety `alimiter`, then two-pass `loudnorm=I=-16:TP=-1.5:LRA=11` (linear).
+- Only files from `./assets/audio/` are used. There is no music, no synthesis and no pitch or rate change. Footsteps are not used (there is no character). `cave_wind_alt_loop` is not in the cue plan and is not used.
+- **Skipped cues: none.** Every cue of the plan in §10 is in `audio/cues.json`, including the 16 shard tings (glass_ting 01–04 cycling, plus clink on 08 and 16) and the 57.6 s title chime.
+- Stand-ins come from the manifest and are used as the plan asks: the sled loops and slash are skate/knife foley, `cave_drips_reverb_loop` is a reverberant faucet, and `ice_shatter_03` is glass.
+- Results: @@AUDIOQC@@
+
+## Final checks
+@@CHECKS@@
+
+## Known issues
+- A faint concentric relief can still be seen far down the tunnel (wall geometry at 0.75 m ring spacing). The strong ring banding found in QC came from high-contrast world-space emissive noise compressing along the tube. It was fixed: the noise contrast fades with distance, world lookups are triplanar, and anti-tiling uses a random offset per cell.
+- Some cave and chamber shots look slightly soft and dark at the far end, where the near transmissive shell gives way to the cheaper far material.
+- Lake reflections are blurred on purpose and do not show fine detail of the sled.
+- Frame times on software WebGL are 5–40 s at 1080p. The real-time page needs a real GPU to run smoothly in either mode.
+
+## Deviations from the asset plan / spec
+- **Peak speed ≈ 34.7 m/s instead of ≈ 30 m/s.** Section E on the true track (gate → lake run) is 10.9 % longer than the nominal 730 → 980 m. s(T) keeps the spec's time markers and rescales distance to the true arc lengths, as §6 allows, so the lake run is faster.
+- **Bank B1 is on a left-hand curve.** This follows the track's actual curvature at 21.9 s; banks follow the curves.
+- **The lake surface is at y = 0** (the glacier runs down to it via the ramp) rather than at the terrain height under it.
+- **Frost coverage comes from fbm noise.** `glass_frosted_003`'s `_transmissive` map is flat white, so it cannot serve as alpha. Its diffuse is still used for the frost colour.
+- **Anisotropic filtering is capped at 2×.** At 8×, SwiftShader's software filtering of the grazing snow ground tripled the frame time for no visible difference at 1080p (measured: 38 s vs 21 s per glacier frame).
+- **The aurora is drawn as part of the sky:** in the opaque list straight after the background, with no depth test. Every ridge then occludes it, as it would at 100 km altitude.
+- **An `alimiter` (limit 0.12) runs before loudnorm,** so the two-pass loudnorm stays in linear mode instead of falling back to dynamic.
+- The page includes dev-only `?dbg=` look-development toggles. They are inactive unless the parameter is given and never used for the render.

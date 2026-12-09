@@ -64,7 +64,7 @@ const G = {
 };
 
 // night-sky grade for the visible HDR background (cooler, deeper blue)
-for (const k of ['backgroundCube', 'background']) THREE.ShaderLib[k].fragmentShader = THREE.ShaderLib[k].fragmentShader.replace('texColor.rgb *= backgroundIntensity;', 'texColor.rgb = min( texColor.rgb * backgroundIntensity * vec3( 0.55, 0.74, 1.12 ), vec3( 4.0 ) );');
+for (const k of ['backgroundCube', 'background']) THREE.ShaderLib[k].fragmentShader = THREE.ShaderLib[k].fragmentShader.replace('texColor.rgb *= backgroundIntensity;', '{ vec3 bc = texColor.rgb * backgroundIntensity; float bl = dot( bc, vec3( 0.2126, 0.7152, 0.0722 ) ); bc = mix( vec3( bl ), bc, 0.5 ) * vec3( 0.6, 0.76, 1.08 ); texColor.rgb = min( bc, vec3( 4.0 ) ); }');
 // ---------------------------------------------------------------- fog: exp² distance fog + exponential height fog
 // THREE.Fog is used as a carrier: fog.near = exp² density, fog.far = 10000·round(heightDensity·1000) + baseY.
 THREE.ShaderChunk.fog_pars_vertex = `#ifdef USE_FOG
