@@ -1,0 +1,12 @@
+{
+  "name": "glacier-heart",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "n8ao": "^1.9.4",
+    "postprocessing": "^6.36.7",
+    "puppeteer-core": "^23.11.1",
+    "three": "^0.170.0"
+  }
+}

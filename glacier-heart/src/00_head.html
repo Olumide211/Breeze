@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>GLACIER HEART</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas#gl { display: block; width: 100vw; height: 100vh; }
+  body.render canvas#gl { width: auto; height: auto; }
+  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font: 22px/1 'Marcellus', Georgia, serif; letter-spacing: .35em; color: #cfe9ff; background: rgba(0,4,10,.55); user-select: none; }
+  #start.hidden, body.render #start { display: none; }
+  #loading { position: fixed; left: 24px; bottom: 20px; font: 12px/1.4 monospace; color: #6f8fb0; }
+  body.render #loading, #loading.hidden { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/",
+  "three/examples/jsm/": "./vendor/three/examples/jsm/",
+  "postprocessing": "./vendor/postprocessing.js",
+  "n8ao": "./vendor/N8AO.js"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="start" class="hidden">Click to start</div>
+<div id="loading">loading…</div>

@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id=c width=1920 height=1080></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const r = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:false});
+const gl = r.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info');
+const info = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+const sc = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(60,16/9,.1,100); cam.position.z=5;
+const m = new THREE.MeshPhysicalMaterial({color:0x88aaff, transmission:1, roughness:.1, thickness:1});
+for(let i=0;i<50;i++){const k=new THREE.Mesh(new THREE.TorusKnotGeometry(.5,.15,128,16), i%2?m:new THREE.MeshStandardMaterial({color:0xff8844})); k.position.set((i%10)-5,Math.floor(i/10)-2,-i*.1); sc.add(k);}
+sc.add(new THREE.DirectionalLight(0xffffff,3)); sc.add(new THREE.AmbientLight(0x404040));
+r.render(sc,cam); gl.finish();
+const t0=performance.now(); for(let i=0;i<5;i++){r.render(sc,cam);} gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+window.result = {info, ms:(performance.now()-t0)/5, webgl2: r.capabilities.isWebGL2};
+</script></body></html>
