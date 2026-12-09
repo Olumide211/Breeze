@@ -46,7 +46,64 @@ s(T) is a PCHIP (Fritsch–Carlson) curve through the spec markers, rescaled to 
 
 | T (s) | s (m) | v (m/s) | km/h | section |
 |---|---|---|---|---|
-@@SPEED@@
+| 0 | 0.0 | 12.7 | 46 | A |
+| 1 | 12.8 | 12.8 | 46 | A |
+| 2 | 25.7 | 13.0 | 47 | A |
+| 3 | 38.7 | 13.1 | 47 | A |
+| 4 | 51.9 | 13.3 | 48 | A |
+| 5 | 65.3 | 13.5 | 49 | A |
+| 6 | 78.9 | 13.7 | 49 | B |
+| 7 | 92.4 | 13.5 | 48 | B |
+| 8 | 105.8 | 13.3 | 48 | B |
+| 9 | 119.1 | 13.3 | 48 | B |
+| 10 | 132.4 | 13.4 | 48 | B |
+| 11 | 145.9 | 13.5 | 49 | B |
+| 12 | 159.5 | 13.8 | 50 | B |
+| 13 | 173.5 | 14.2 | 51 | B |
+| 14 | 187.9 | 14.7 | 53 | B |
+| 15 | 202.9 | 15.3 | 55 | B |
+| 16 | 218.5 | 15.9 | 57 | B |
+| 17 | 234.8 | 16.7 | 60 | B |
+| 18 | 252.0 | 17.6 | 63 | C |
+| 19 | 270.8 | 19.9 | 72 | C |
+| 20 | 291.6 | 21.8 | 78 | C |
+| 21 | 314.2 | 23.3 | 84 | C |
+| 22 | 338.1 | 24.5 | 88 | C |
+| 23 | 363.0 | 25.3 | 91 | C |
+| 24 | 388.6 | 25.8 | 93 | C |
+| 25 | 414.5 | 25.9 | 93 | C |
+| 26 | 440.3 | 25.6 | 92 | C |
+| 27 | 465.6 | 25.0 | 90 | C |
+| 28 | 490.2 | 24.1 | 87 | C |
+| 29 | 513.6 | 22.7 | 82 | C |
+| 30 | 535.5 | 21.1 | 76 | C |
+| 31 | 555.6 | 19.0 | 68 | C |
+| 32 | 573.4 | 16.6 | 60 | D |
+| 33 | 589.4 | 15.3 | 55 | D |
+| 34 | 604.1 | 14.1 | 51 | D |
+| 35 | 617.7 | 13.2 | 48 | D |
+| 36 | 630.6 | 12.5 | 45 | D |
+| 37 | 642.9 | 12.1 | 44 | D |
+| 38 | 654.8 | 11.8 | 43 | D |
+| 39 | 666.6 | 11.8 | 43 | D |
+| 40 | 678.5 | 12.0 | 43 | D |
+| 41 | 690.7 | 12.4 | 45 | D |
+| 42 | 703.5 | 13.1 | 47 | D |
+| 43 | 716.9 | 13.9 | 50 | D |
+| 44 | 731.4 | 15.0 | 54 | E |
+| 45 | 749.3 | 21.9 | 79 | E |
+| 46 | 774.2 | 27.6 | 99 | E |
+| 47 | 803.9 | 31.6 | 114 | E |
+| 48 | 836.8 | 34.0 | 122 | E |
+| 49 | 871.3 | 34.7 | 125 | E |
+| 50 | 905.8 | 33.8 | 122 | E |
+| 51 | 938.5 | 31.3 | 113 | E |
+| 52 | 967.8 | 27.1 | 97 | E |
+| 53 | 992.0 | 21.2 | 76 | E |
+| 54 | 1009.6 | 13.7 | 49 | F |
+| 55 | 1022.3 | 11.5 | 41 | F |
+| 56 | 1032.4 | 8.8 | 32 | F |
+| 57 | 1039.6 | 5.5 | 20 | F |
 
 ## Audio
 - 108 cues are generated from `timeline.mjs` events, so start times are computed, not copied. They are mixed with ffmpeg: `atrim`, `aformat`, `volume`, `afade`, `lowpass`, equal-power `pan`, `adelay` (ms), `-stream_loop -1` for loops, `amix=normalize=0`, then `apad`/`atrim` to exactly 60.000 s. Mastering is a safety `alimiter`, then two-pass `loudnorm=I=-16:TP=-1.5:LRA=11` (linear).
@@ -72,6 +129,8 @@ s(T) is a PCHIP (Fritsch–Carlson) curve through the spec markers, rescaled to 
 - **Frost coverage comes from fbm noise.** `glass_frosted_003`'s `_transmissive` map is flat white, so it cannot serve as alpha. Its diffuse is still used for the frost colour.
 - **Anisotropic filtering is capped at 2×.** At 8×, SwiftShader's software filtering of the grazing snow ground tripled the frame time for no visible difference at 1080p (measured: 38 s vs 21 s per glacier frame).
 - **The aurora is drawn as part of the sky:** in the opaque list straight after the background, with no depth test. Every ridge then occludes it, as it would at 100 km altitude.
-- **God rays fade with the moon's position on screen.** With the moon behind the camera, the radial blur washed the glacier opening into a flat, bright cyan. They are now only on when the moon is in or near frame (the lake shots). The glacier's visible sky is also graded darker and less saturated, so 0–8 s reads as a moonlit night.
-- **An `alimiter` (limit 0.12) runs before loudnorm,** so the two-pass loudnorm stays in linear mode instead of falling back to dynamic.
+- **God rays fade with the moon's position on screen.** With the moon behind the camera, the radial blur washed the glacier opening into a flat, bright cyan. They are now only on when the moon is in or near frame and only after the breakout (the lake shots). Switching them off at the glacier also removed a visible brightness pop at 7.2 s. The glacier's visible sky is also graded darker and less saturated, so 0–8 s reads as a moonlit night.
+- **An `alimiter` (limit 0.095) runs before loudnorm,** so the two-pass loudnorm stays in linear mode instead of falling back to dynamic. At 0.12 the AAC encode overshot to −0.4 dBTP; at 0.095 the final MP4 measures below −1 dBTP.
+- **The cave mouth (6–9 s) is a ramp, not a switch.** Fog colour and density, environment intensity, background intensity, the moonlight and lantern levels all blend across ±6–9 m of track around the mouth, and the exposure keys rise briefly at the threshold (1.45–1.6) so the dark mouth does not crush.
+- **The MP4 (≈ 630 MB at CRF 16) is not in git.** GitHub rejects files over 100 MB, so `render/*.mp4` is ignored. Rebuild it with `GH_SWIFTSHADER=1 node render.mjs frames --workers 3 && node render.mjs encode` (frames are deterministic).
 - The page includes dev-only `?dbg=` look-development toggles. They are inactive unless the parameter is given and never used for the render.
