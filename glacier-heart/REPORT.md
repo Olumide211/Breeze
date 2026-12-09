@@ -4,10 +4,10 @@
 | | UTC |
 |---|---|
 | Start (`date` at the first command) | **2026-12-08 21:43:35** |
-| End (after the final checks) | **@@END@@** |
-| Total wall-clock | **@@TOTAL@@** |
+| End (after the final checks) | **2026-12-09 08:39:34** |
+| Total wall-clock | **10 h 55 min** |
 
-The machine has 4 CPU cores and no GPU. All rendering ran on headless Chromium with SwiftShader (software WebGL2) at native 1920×1080, with nothing upscaled. The final 1800 frames took @@RENDERTIME@@ with 3 render workers.
+The machine has 4 CPU cores and no GPU. All rendering ran on headless Chromium with SwiftShader (software WebGL2) at native 1920×1080, with nothing upscaled. With 3 render workers, the 1800 frames took 2 h 00 min for the full pass (02:21–04:21 UTC, 3–43 s per frame; the cave and chamber are the slowest). Frames 0–545 were then re-rendered after the mouth lighting fix (1 h 14 min), and frames 0–300 after the mouth geometry fix (41 min).
 
 ## Deliverables
 | File | What |
@@ -110,10 +110,22 @@ s(T) is a PCHIP (Fritsch–Carlson) curve through the spec markers, rescaled to 
 - Only files from `./assets/audio/` are used. There is no music, no synthesis and no pitch or rate change. Footsteps are not used (there is no character). `cave_wind_alt_loop` is not in the cue plan and is not used.
 - **Skipped cues: none.** Every cue of the plan in §10 is in `audio/cues.json`, including the 16 shard tings (glass_ting 01–04 cycling, plus clink on 08 and 16) and the 57.6 s title chime.
 - Stand-ins come from the manifest and are used as the plan asks: the sled loops and slash are skate/knife foley, `cave_drips_reverb_loop` is a reverberant faucet, and `ice_shatter_03` is glass.
-- Results: @@AUDIOQC@@
+- Results: mix.wav −15.9 LUFS (linear loudnorm). In the MP4: −16.0 LUFS integrated, LRA 7.9 LU, true peak −1.9 dBTP. 57.0–57.5 s mean −90.3 dB (max −61.7 dB). The spectrogram (`audio/mix_spectrogram.png`) and waveform (`audio/mix_waveform.png`) show the bank accents, the shatter cluster at 44.6 s, the silence from 57.0 s and the title chime at 57.6 s.
 
 ## Final checks
-@@CHECKS@@
+All results come from `final_checks.sh` (full output in `audio/final_checks.txt`) and the test scripts, run on the final MP4.
+
+| Check | Result |
+|---|---|
+| ffprobe video | h264 High, 1920×1080, yuv420p, 30/1 fps, **1800 frames** (counted by decoding), 60.000 s |
+| ffprobe audio | **1** AAC LC stream, 48000 Hz, stereo, 60.000 s, ~199 kb/s |
+| File | `render/glacier-heart.mp4`, 660.9 MB, `+faststart` |
+| Silence `-ss 57.0 -t 0.5` volumedetect | mean **−90.3 dB** (≤ −45 required), max −61.7 dB |
+| ebur128 | **−16.0 LUFS** integrated, true peak **−1.9 dBTP** (≤ −1 required), LRA 7.9 LU |
+| Motion (YDIF frame difference) | 20–25 s: mean 13.4, max 22.7 (the fast tunnel). 43–47 s: mean 10.5, with one intended spike of 91.4 at 44.6 s (the breakout cut). 53–57 s: mean 4.6, with one spike of 30.0 at 57.0 s (cut to black). There are no other spikes. The pops at 6.97 s and 8.3 s found in the first encode were fixed (see deviations) and are gone. |
+| Determinism (`node render.mjs check`) | same frame twice: **byte-identical**; sequential vs `?t=`: **byte-identical** |
+| PLAY smoke test (`tests/play_test.mjs`) | page ready, C switches to PLAY, steering and boost work, through the wall to the end, R restarts, C returns to cinematic; **no console errors** |
+| Stills | `stills/qc_<T>.png` (QC pass 2; pass 1 in `stills/qc_pass1/`) and `stills/final_<T>.png` (from the final frames) at T = 3, 9, 14, 22, 28, 36, 40, 44.8, 50, 55.5, 58.8 |
 
 ## Known issues
 - A faint concentric relief can still be seen far down the tunnel (wall geometry at 0.75 m ring spacing). The strong ring banding found in QC came from high-contrast world-space emissive noise compressing along the tube. It was fixed: the noise contrast fades with distance, world lookups are triplanar, and anti-tiling uses a random offset per cell.
