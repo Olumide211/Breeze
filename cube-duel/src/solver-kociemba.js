@@ -219,9 +219,9 @@ export function solve(T, state, options = {}) {
   const { twistMove, flipMove, sliceMove, cpermMove, epermMove, spermMove,
     pruneTwistSlice, pruneFlipSlice, pruneCPermSPerm, pruneEPermSPerm } = T;
 
-  if (cube.isSolved()) return { moves: [], length: 0, timeMs: now() - t0, nodes: 0, firstSolutionMs: 0, improvements: 0 };
+  if (cube.isSolved()) return { moves: [], phase1Length: 0, length: 0, timeMs: now() - t0, nodes: 0, firstSolutionMs: 0, improvements: 0 };
 
-  let best = null, bestLen = (options.maxLength ?? 30) + 1;
+  let bestP1 = 0, best = null, bestLen = (options.maxLength ?? 30) + 1;
   let nodes = 0, stop = false, firstSolutionMs = null, improvements = 0;
   const p1 = new Int8Array(32), p2 = new Int8Array(32);
 
@@ -260,7 +260,7 @@ export function solve(T, state, options = {}) {
         const moves = [];
         for (let i = 0; i < len1; i++) moves.push(FACE_MOVES[p1[i]]);
         for (let i = 0; i < d2; i++) moves.push(FACE_MOVES[p2[i]]);
-        best = moves; bestLen = moves.length; improvements++;
+        best = moves; bestLen = moves.length; bestP1 = len1; improvements++;
         if (firstSolutionMs === null) firstSolutionMs = now() - t0;
         return;
       }
@@ -296,7 +296,7 @@ export function solve(T, state, options = {}) {
   // Final self-check (cheap): the solution must solve the cube.
   const check = cube.clone().apply(best);
   if (wrongStickers(check) !== 0) throw new Error('Machine solver produced a wrong solution');
-  return { moves: best, length: best.length, timeMs: now() - t0, nodes, firstSolutionMs, improvements };
+  return { moves: best, phase1Length: bestP1, length: best.length, timeMs: now() - t0, nodes, firstSolutionMs, improvements };
 }
 
 // Exposed for tests.

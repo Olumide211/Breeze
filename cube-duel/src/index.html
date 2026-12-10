@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151618">
+<title>CUBE DUEL</title>
+<meta name="description" content="Two Rubik's Cube solvers, a human layer-by-layer method and a Kociemba two-phase search, race on the same scramble and prove they solved it.">
+<script type="importmap">{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"}}</script>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Two 3D Rubik's Cubes"></canvas>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="title" id="title">CUBE DUEL</h1>
+      <span class="subtitle">a human method and a machine search race on one scramble</span>
+    </div>
+    <div class="badges">
+      <span id="engineBadge" class="badge" title="State-engine identity tests, run live on load">STATE ENGINE …</span>
+      <span id="tablesBadge" class="badge dim">tables …</span>
+    </div>
+  </header>
+
+  <div class="scramble-line" id="scrambleLine">
+    <span class="k">SCRAMBLE</span>
+    <code id="scrambleText">solved, press Scramble</code>
+    <span class="kind" id="scrambleKind"></span>
+  </div>
+
+  <main class="arena" id="arena">
+    <section class="panel" id="panel-human" data-side="human">
+      <div class="panel-head">
+        <div class="label"><span class="name">HUMAN</span><span class="method">layer by layer · beginner method</span></div>
+        <div class="stats"><span class="count"><b data-k="count">0</b><i>/ <span data-k="total">0</span></i></span><span class="timer" data-k="timer">0:00.00</span></div>
+      </div>
+      <div class="ticker" data-k="ticker"></div>
+      <div class="slot" data-k="slot"></div>
+      <div class="caption" data-k="caption">
+        <div class="stage-line"><span class="stage-num" data-k="stageNum">Stage 1/7</span><span class="stage-name" data-k="stageName">White Cross</span></div>
+        <div class="alg-line" data-k="alg">&nbsp;</div>
+        <div class="segbar" data-k="segbar"></div>
+      </div>
+      <div class="verify" data-k="verify"></div>
+    </section>
+    <section class="panel" id="panel-machine" data-side="machine">
+      <div class="panel-head">
+        <div class="label"><span class="name">MACHINE</span><span class="method">Kociemba two-phase · IDA*</span></div>
+        <div class="stats"><span class="count"><b data-k="count">0</b><i>/ <span data-k="total">0</span></i></span><span class="timer" data-k="timer">0:00.00</span></div>
+      </div>
+      <div class="ticker" data-k="ticker"></div>
+      <div class="slot" data-k="slot"></div>
+      <div class="caption" data-k="caption">
+        <div class="stage-line"><span class="stage-num" data-k="stageNum">Search</span><span class="stage-name" data-k="stageName">waiting for a scramble</span></div>
+        <div class="alg-line" data-k="alg">&nbsp;</div>
+        <div class="buildbar hidden" data-k="buildbar"><div class="fill"></div></div>
+      </div>
+      <div class="verify" data-k="verify"></div>
+    </section>
+  </main>
+
+  <div class="scoreboard hidden" id="scoreboard" aria-live="polite"></div>
+
+  <nav class="controls" id="controls" aria-label="Controls">
+    <div class="group">
+      <button id="btnPlay" class="primary" title="Play / pause (space)"><svg viewBox="0 0 16 16" class="i-play"><path d="M4 2.5v11l9-5.5z"/></svg><svg viewBox="0 0 16 16" class="i-pause"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg><span>Play</span></button>
+      <button id="btnBack" title="Step back (left arrow)"><svg viewBox="0 0 16 16"><path d="M12 2.5v11L4.5 8zM3 2.5h1.6v11H3z"/></svg></button>
+      <button id="btnFwd" title="Step forward (right arrow)"><svg viewBox="0 0 16 16"><path d="M4 2.5v11L11.5 8zM11.4 2.5H13v11h-1.6z"/></svg></button>
+      <label class="speed" title="Speed (up / down arrows)"><span>Speed</span><input id="speed" type="range" min="0" max="100" value="40"><output id="speedOut">1.00×</output></label>
+    </div>
+    <div class="group">
+      <button id="btnScramble" class="primary">Scramble</button>
+      <select id="scrambleMode" title="Scramble type"><option value="random">random state</option><option value="quick">quick 25</option></select>
+      <button id="btnReset">Reset</button>
+      <button id="btnPaste">Paste</button>
+      <button id="btnPaint">Paint</button>
+    </div>
+    <div class="group">
+      <button id="btnStress">Stress test</button>
+      <button id="btnFilm">Film</button>
+      <button id="btnMute" aria-pressed="false">Sound on</button>
+    </div>
+  </nav>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  <footer class="credit" id="credit">Built by Claude Opus 5.5</footer>
+  <div class="film-title" id="filmTitle"><div class="ft-main">CUBE DUEL</div><div class="ft-sub">human method vs machine search · one scramble</div></div>
+</div>
+
+<dialog id="dlgPaste">
+  <form method="dialog" class="dlg">
+    <h2>Paste a scramble</h2>
+    <p class="muted">Any notation: U D L R F B with ' or 2, slices M E S, rotations x y z. Spaces optional.</p>
+    <textarea id="pasteText" rows="3" spellcheck="false" placeholder="R U R' U' F2 M2 ..."></textarea>
+    <p class="err" id="pasteErr"></p>
+    <div class="row"><button value="cancel">Cancel</button><button id="pasteGo" value="default" class="primary">Apply</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPaint">
+  <form method="dialog" class="dlg wide">
+    <h2>Paint a real cube</h2>
+    <p class="muted">Hold your cube white on top, green in front. Pick a colour, tap stickers to copy it. Centres are fixed.</p>
+    <div class="paint-wrap"><div class="net" id="net"></div>
+      <div class="palette" id="palette"></div></div>
+    <p class="err" id="paintErr"></p>
+    <div class="row"><button type="button" id="paintSolved">Solved</button><button type="button" id="paintClear">Clear</button><span class="sp"></span><button value="cancel">Cancel</button><button id="paintGo" type="button" class="primary">Use this cube</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgStress">
+  <form method="dialog" class="dlg">
+    <h2>Stress test</h2>
+    <p class="muted">Random-state scrambles through both solvers in the worker; every solution is verified on all 54 stickers.</p>
+    <div class="row"><label>Scrambles <input id="stressN" type="number" min="10" max="5000" value="1000"></label>
+      <label>Machine budget <select id="stressBudget"><option value="150">150 ms</option><option value="500">500 ms</option><option value="1500">1500 ms</option></select></label></div>
+    <div class="buildbar"><div class="fill" id="stressFill"></div></div>
+    <pre id="stressOut" class="mono"></pre>
+    <div class="row"><button value="cancel">Close</button><button id="stressGo" type="button" class="primary">Run</button></div>
+  </form>
+</dialog>
+
+<script type="module">/*__JS__*/</script>
+</body>
+</html>
