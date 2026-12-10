@@ -13,12 +13,12 @@
 import { CubeState } from './cube-state.js';
 
 export const FILM_SEED = 20261210;
-const T_TITLE = 4.0;        // end of shot 1
+const T_TITLE = 4.5;        // end of shot 1
 const RACE_BEAT = 0.7;      // pause between scramble end and race start
 const BASE = 0.30;          // seconds per turn while both race
 const RAMP = 2.2;           // seconds of speed ramp after the machine finishes
-const HUMAN_TAIL = 11.0;    // human should finish this long after the machine
-const PULL = 2.8;           // pull-out duration
+const HUMAN_TAIL = 13.0;    // human should finish this long after the machine
+const PULL = 3.2;           // pull-out duration
 const HOLD = 2.0;           // final hold
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -72,9 +72,9 @@ export class Director {
     if (this.tRace !== null) azimuth += 0.3 * smooth(Math.max(0, t - this.tRace) / 26);
     if (this.tHuman !== null) {
       const p = smooth((t - this.tHuman - 0.5) / PULL);
-      distanceScale *= lerp(1, this.aspect === 'portrait' ? 1.32 : 1.42, p);
+      distanceScale *= lerp(1, this.aspect === 'portrait' ? 1.32 : 1.6, p);
       elevation += 0.12 * p;
-      targetY += (this.aspect === 'portrait' ? -0.2 : -1.05) * p;
+      targetY += (this.aspect === 'portrait' ? -0.2 : -1.75) * p;
     }
     return { distanceScale, azimuth, elevation, targetY };
   }
@@ -147,6 +147,8 @@ export class Director {
       const back = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
       v.style.opacity = String(clamp01(u * 2.5));
       v.style.transform = `translate(-50%, -50%) scale(${lerp(1.6, 1, back).toFixed(4)})`;
+      // landscape outro: lift the badges with the cubes so the scoreboard never covers them
+      if (this.aspect !== 'portrait' && this.tHuman !== null) v.style.top = `${lerp(77, 62, smooth((t - this.tHuman - 0.5) / PULL)).toFixed(2)}%`;
     }
   }
 

@@ -132,7 +132,9 @@ body.portrait .subtitle { display: none; }
 body.portrait .title { font-size: 15px; letter-spacing: 0.24em; }
 body.portrait .badges { gap: 5px; }
 body.portrait .badge { font-size: 9px; padding: 5px 7px; letter-spacing: 0.05em; }
-body.portrait .verify { top: 72%; }
+body.portrait .verify { top: 74%; }
+body.portrait:not(.film) .verify .vbadge { font-size: 12px; padding: 8px 11px; }
+body.portrait:not(.film) .verify .rtag { font-size: 9.5px; }
 body.portrait .scoreboard { min-width: 0; width: calc(100vw - 24px); padding: 12px 12px; }
 body.portrait .scoreboard td { font-size: 12.5px; padding: 5px 6px 5px 0; }
 body.portrait .scoreboard td.n { font-size: 15px; }
@@ -196,5 +198,5 @@ body.film.portrait .ticker { font-size: 19px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { .verify.punch .vbadge { animation: none; } }
 /* film: badge punch and scoreboard fades are driven by the film clock in JS, not CSS */
 body.film .verify.punch .vbadge { animation: none; }
-body.film .scoreboard { bottom: 96px; transform: translateX(-50%); }
+body.film .scoreboard { bottom: 84px; transform: translateX(-50%); }
 body.film.portrait .scoreboard { bottom: auto; top: 50%; transform: translate(-50%, -50%); }

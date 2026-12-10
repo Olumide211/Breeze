@@ -1,0 +1,157 @@
+{
+ "pass": "pass2",
+ "viewports": {
+  "desktop": {
+   "engineBadge": "STATE ENGINE OK",
+   "tablesBadge": "TABLES · BUILT 1.3 S",
+   "solutionLengths": {
+    "h": 216,
+    "m": 20
+   },
+   "verify": {
+    "human": {
+     "wrong": 0,
+     "renderOk": true,
+     "renderDetail": ""
+    },
+    "machine": {
+     "wrong": 0,
+     "renderOk": true,
+     "renderDetail": ""
+    },
+    "badgeH": "VERIFIED SOLVED ✓render ✓",
+    "badgeM": "VERIFIED SOLVED ✓render ✓",
+    "scoreboard": "×\n\tMOVES\tTIME\tMETHOD\tTHINK\nHUMAN\t216\t0:00.82\tLayer by layer, 7 stages\t10.0 ms\nMACHINE\t20\t0:00.82\tKociemba two-phase\t1.50 s\nMachine used 90.7% fewer moves216 vs 20 face turns, both verified on all 54 stickers"
+   },
+   "drift": {
+    "turns": 10000,
+    "readbackMatches": true,
+    "gridError": 2.220446049250313e-16
+   },
+   "paintRejections": {
+    "flipped edge": "One edge is flipped: this cube was reassembled wrong (edge flip does not add up). Flip one edge back.",
+    "parity swap": "Two pieces are swapped: a single swap like this cannot happen by turning. Swap two edges (or two corners) back.",
+    "wrong colour count": "Every colour must appear exactly 9 times: white has 8, red has 10.",
+    "twisted corner": "One corner is twisted: this cube was reassembled wrong (corner twist does not add up). Twist one corner back."
+   },
+   "paintAccepted": true
+  },
+  "mobile": {
+   "engineBadge": "STATE ENGINE OK",
+   "tablesBadge": "TABLES · BUILT 1.0 S",
+   "solutionLengths": {
+    "h": 184,
+    "m": 18
+   },
+   "verify": {
+    "human": {
+     "wrong": 0,
+     "renderOk": true,
+     "renderDetail": ""
+    },
+    "machine": {
+     "wrong": 0,
+     "renderOk": true,
+     "renderDetail": ""
+    },
+    "badgeH": "VERIFIED SOLVED ✓render ✓",
+    "badgeM": "VERIFIED SOLVED ✓render ✓",
+    "scoreboard": "×\n\tMOVES\tTIME\tTHINK\nHUMAN\t184\t0:00.92\t5.8 ms\nMACHINE\t18\t0:00.92\t1.50 s\nMachine used 90.2% fewer moves184 vs 18 face turns, both verified on all 54 stickers"
+   },
+   "paintRejections": {
+    "flipped edge": "One edge is flipped: this cube was reassembled wrong (edge flip does not add up). Flip one edge back.",
+    "parity swap": "Two pieces are swapped: a single swap like this cannot happen by turning. Swap two edges (or two corners) back.",
+    "wrong colour count": "Every colour must appear exactly 9 times: white has 8, red has 10.",
+    "twisted corner": "One corner is twisted: this cube was reassembled wrong (corner twist does not add up). Twist one corner back."
+   },
+   "paintAccepted": true
+  }
+ },
+ "film-landscape": {
+  "scramble": [
+   "U'",
+   "B2",
+   "D",
+   "L2",
+   "U",
+   "B2",
+   "U2",
+   "L2",
+   "D2",
+   "L",
+   "F2",
+   "R'",
+   "B2",
+   "F'",
+   "U'",
+   "B'",
+   "U",
+   "R",
+   "U'",
+   "F"
+  ],
+  "aspect": "landscape",
+  "tEnd": 29.466666666666576,
+  "human": 168,
+  "machine": 20,
+  "tRace": 7.14999999999998,
+  "tMachine": 13.1666666666669,
+  "tHuman": 24.166666666666575,
+  "verified": {
+   "human": {
+    "wrong": 0,
+    "renderOk": true,
+    "renderDetail": ""
+   },
+   "machine": {
+    "wrong": 0,
+    "renderOk": true,
+    "renderDetail": ""
+   }
+  }
+ },
+ "film-portrait": {
+  "scramble": [
+   "U'",
+   "B2",
+   "D",
+   "L2",
+   "U",
+   "B2",
+   "U2",
+   "L2",
+   "D2",
+   "L",
+   "F2",
+   "R'",
+   "B2",
+   "F'",
+   "U'",
+   "B'",
+   "U",
+   "R",
+   "U'",
+   "F"
+  ],
+  "aspect": "portrait",
+  "tEnd": 29.466666666666576,
+  "human": 168,
+  "machine": 20,
+  "tRace": 7.14999999999998,
+  "tMachine": 13.1666666666669,
+  "tHuman": 24.166666666666575,
+  "verified": {
+   "human": {
+    "wrong": 0,
+    "renderOk": true,
+    "renderDetail": ""
+   },
+   "machine": {
+    "wrong": 0,
+    "renderOk": true,
+    "renderDetail": ""
+   }
+  }
+ },
+ "console": []
+}
