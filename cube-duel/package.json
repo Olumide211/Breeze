@@ -1,0 +1,16 @@
+{
+  "name": "cube-duel",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CUBE DUEL: a human-style layer-by-layer solver and a from-scratch Kociemba two-phase solver race on the same scramble.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-all.js",
+    "stress": "node tests/stress.js",
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.160.0"
+  }
+}

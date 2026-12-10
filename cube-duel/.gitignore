@@ -1,0 +1,4 @@
+node_modules
+shots/raw
+tools/frames
+*.log
