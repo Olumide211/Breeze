@@ -1,0 +1,51 @@
+{
+ "aspect": "landscape",
+ "frames": 1964,
+ "seconds": 32.733333333333334,
+ "renderMinutes": 22,
+ "audio": "aac",
+ "info": {
+  "scramble": [
+   "U'",
+   "B2",
+   "D",
+   "L2",
+   "U",
+   "B2",
+   "U2",
+   "L2",
+   "D2",
+   "L",
+   "F2",
+   "R'",
+   "B2",
+   "F'",
+   "U'",
+   "B'",
+   "U",
+   "R",
+   "U'",
+   "F"
+  ],
+  "aspect": "landscape",
+  "tEnd": 32.71666666666641,
+  "human": 168,
+  "machine": 20,
+  "tRace": 7.649999999999978,
+  "tMachine": 13.666666666666925,
+  "tHuman": 27.016666666666413,
+  "verified": {
+   "human": {
+    "wrong": 0,
+    "renderOk": true,
+    "renderDetail": ""
+   },
+   "machine": {
+    "wrong": 0,
+    "renderOk": true,
+    "renderDetail": ""
+   }
+  }
+ },
+ "console": []
+}

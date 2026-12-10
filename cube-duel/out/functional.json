@@ -1,0 +1,78 @@
+{
+ "pasteError": "Bad token \"Q2\" at move 3: expected one of U D L R F B M E S x y z, optionally followed by ' or 2",
+ "pasted": {
+  "scramble": "M2 E2 S2 x y' x' z",
+  "human": 203,
+  "machine": 6
+ },
+ "pastedVerify": [
+  {
+   "wrong": 0,
+   "renderOk": true,
+   "renderDetail": ""
+  },
+  {
+   "wrong": 0,
+   "renderOk": true,
+   "renderDetail": ""
+  }
+ ],
+ "keyboard": {
+  "scramble": "R",
+  "machine": "R'"
+ },
+ "afterSpace": "paused",
+ "stressUI": {
+  "n": 1000,
+  "machine": {
+   "pass": 1000,
+   "moves": {
+    "mean": 20.3,
+    "min": 16,
+    "max": 24,
+    "p95": 22
+   },
+   "timeMs": {
+    "mean": 150.15,
+    "min": 150.09999999962747,
+    "max": 162.29999999981374,
+    "p95": 150.2
+   },
+   "firstSolutionMs": {
+    "mean": 8.28,
+    "min": 0.19999999972060323,
+    "max": 119,
+    "p95": 27.6
+   },
+   "errors": []
+  },
+  "human": {
+   "pass": 1000,
+   "moves": {
+    "mean": 162.89,
+    "min": 80,
+    "max": 233,
+    "p95": 199
+   },
+   "timeMs": {
+    "mean": 1.65,
+    "min": 1,
+    "max": 5.7999999998137355,
+    "p95": 2.2
+   },
+   "stageMeans": {
+    "White Cross": 11.23,
+    "White Corners": 48.73,
+    "Middle Layer Edges": 37.67,
+    "Yellow Cross": 9.53,
+    "Yellow Edges": 8.71,
+    "Position Yellow Corners": 12.26,
+    "Orient Yellow Corners": 34.76
+   },
+   "errors": []
+  }
+ },
+ "stressUIwallS": 153.245,
+ "stressText": "DONE in 152.0 s (machine budget 150 ms)\nMACHINE  pass 1000/1000  moves mean 20.3 min 16 max 24\n         time mean 150.15 ms  p95 150.2 ms  first solution mean 8.28 ms\nHUMAN    pass 1000/1000  moves mean 162.89 min 80 max 233\n         time mean 1.65 ms  p95 2.2 ms\nmoves per stage (mean):\n  White Cross              11.23\n  White Corners            48.73\n  Middle Layer Edges       37.67\n  Yellow Cross             9.53\n  Yellow Edges             8.71\n  Position Yellow Corners  12.26\n  Orient Yellow Corners    34.76",
+ "console": []
+}

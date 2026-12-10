@@ -3,3 +3,4 @@ shots/raw
 tools/frames
 *.log
 out/.*-video.mp4
+out/.*.wav
