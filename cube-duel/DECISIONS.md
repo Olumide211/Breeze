@@ -22,3 +22,12 @@
    written by hand.
 8. **Timer semantics.** Each cube's timer shows playback time of its own solve on screen (it starts with
    the solve and stops on the last move). The scoreboard also shows the real compute time of each solver.
+9. **Headless capture flags.** Playwright's headless Chromium (SwiftShader) prints "GL Driver Message … GPU
+   stall due to ReadPixels" even on a blank WebGL page. All captures run with `--use-angle=vulkan`, which
+   uses the same software device without that driver warning, so "zero console warnings" holds for our code.
+10. **Fonts.** No font files are shipped (no asset files). The stacks are system grotesk
+    (`Inter, ui-sans-serif, system-ui, … Arial, sans-serif`) and mono (`"JetBrains Mono", ui-monospace,
+    SF Mono, Menlo, Consolas, monospace`); whichever is installed is used.
+11. **Film length.** The shot list targets about 33 s: a 4.5 s title, then a race whose playback speed ramps
+    up, then a pull-out for the scoreboard. The human solve is sped up through the middle so the whole duel
+    fits in 30–40 s. Every turn is still rendered and counted, and the tickers show every move.
