@@ -67,6 +67,27 @@ function stickerGeometry() {
   return g;
 }
 
+/**
+ * Planar-reflection support: during the mirrored pass (uMirror = 1) cube fragments fade to fully
+ * transparent with their depth below the floor, so the reflection is faint at the contact point and
+ * vanishes quickly — independent of the floor's extent. Uniform objects are shared, so switching
+ * passes never recompiles a shader.
+ */
+export const REFLECT = { uMirror: { value: 0 }, uFloorY: { value: -1.74 }, uStrength: { value: 0.34 } };
+function patchReflect(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uMirror = REFLECT.uMirror;
+    sh.uniforms.uFloorY = REFLECT.uFloorY;
+    sh.uniforms.uStrength = REFLECT.uStrength;
+    sh.vertexShader = 'varying float vWorldY;\n' + sh.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n  vWorldY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = 'varying float vWorldY;\nuniform float uMirror;\nuniform float uFloorY;\nuniform float uStrength;\n' +
+      sh.fragmentShader.replace('#include <dithering_fragment>',
+        '#include <dithering_fragment>\n  if (uMirror > 0.5) { gl_FragColor *= uStrength * exp(-max(uFloorY - vWorldY, 0.0) * 1.35); }');
+  };
+  mat.customProgramCacheKey = () => 'reflect-v1';
+}
+
 let SHARED = null;
 /** Geometry + materials shared by every cube (built once). */
 export function sharedAssets() {
@@ -82,6 +103,8 @@ export function sharedAssets() {
     });
     stickerMats[f].userData.face = f;
   }
+  patchReflect(bodyMat);
+  for (const f of FACES) patchReflect(stickerMats[f]);
   SHARED = { body, sticker, bodyMat, stickerMats };
   return SHARED;
 }

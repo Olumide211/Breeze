@@ -77,7 +77,7 @@ onmessage = async (e) => {
     } else if (m.type === 'randomScramble') {
       const rng = makeRng(m.seed ?? (Math.random() * 2 ** 32) >>> 0);
       const s = randomState(rng);
-      const sol = solve(T, s, { budgetMs: m.budgetMs ?? 400 });
+      const sol = solve(T, s, { budgetMs: m.budgetMs ?? 400, maxNodes: m.maxNodes ?? Infinity });
       postMessage({ type: 'scramble', id: m.id, moves: invertMoves(sol.moves.join(' ')), facelets: s.facelets() });
     } else if (m.type === 'generate') {
       // a move sequence that produces the given (painted) state

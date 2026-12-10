@@ -18,7 +18,7 @@ canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: blo
 /* top bar */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
-.title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.32em; }
+.title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.32em; white-space: nowrap; }
 .subtitle { color: var(--ink3); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .badge { font: 600 10.5px/1 var(--mono); letter-spacing: 0.08em; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line2); color: var(--ink); background: #18191b; white-space: nowrap; pointer-events: auto; }
@@ -64,7 +64,7 @@ canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: blo
 .buildbar { height: 4px; border-radius: 2px; background: #2c2e32; margin-top: 9px; overflow: hidden; }
 .buildbar .fill { height: 100%; width: 0; background: var(--ink); transition: width 0.12s; }
 
-.verify { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.verify { position: absolute; left: 50%; top: 77%; transform: translate(-50%, -50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .verify .vbadge { font: 800 15px/1 var(--sans); letter-spacing: 0.16em; padding: 11px 16px; border-radius: 8px; background: #f1f0ec; color: #111; box-shadow: 0 10px 30px rgba(0,0,0,0.45); white-space: nowrap; }
 .verify .vbadge.bad { background: var(--bad); color: #fff; }
 .verify .rtag { font: 600 10.5px var(--mono); letter-spacing: 0.1em; color: var(--ink2); background: #18191b; border: 1px solid var(--line2); padding: 4px 8px; border-radius: 999px; }
@@ -73,7 +73,7 @@ canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: blo
 @keyframes punch { 0% { transform: scale(1.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
 /* scoreboard */
-.scoreboard { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); background: #151618; border: 1px solid var(--line2); border-radius: 12px; padding: 14px 18px; min-width: min(560px, 92vw); box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
+.scoreboard { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: #151618; border: 1px solid var(--line2); border-radius: 12px; padding: 14px 18px; min-width: min(560px, 92vw); box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
 .scoreboard table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .scoreboard th { text-align: left; font: 700 10px var(--mono); letter-spacing: 0.16em; color: var(--ink3); padding: 0 10px 8px 0; }
 .scoreboard td { padding: 6px 10px 6px 0; font-size: 14px; border-top: 1px solid var(--line); }
@@ -129,6 +129,15 @@ pre.mono { font: 12px/1.5 var(--mono); color: var(--ink2); margin: 0; white-spac
 /* portrait: cubes stacked */
 body.portrait .arena { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; gap: 8px; }
 body.portrait .subtitle { display: none; }
+body.portrait .title { font-size: 15px; letter-spacing: 0.24em; }
+body.portrait .badges { gap: 5px; }
+body.portrait .badge { font-size: 9px; padding: 5px 7px; letter-spacing: 0.05em; }
+body.portrait .verify { top: 72%; }
+body.portrait .scoreboard { min-width: 0; width: calc(100vw - 24px); padding: 12px 12px; }
+body.portrait .scoreboard td { font-size: 12.5px; padding: 5px 6px 5px 0; }
+body.portrait .scoreboard td.n { font-size: 15px; }
+body.portrait .scoreboard th:nth-child(4), body.portrait .scoreboard td:nth-child(4) { display: none; }
+body.portrait .scoreboard .delta { font-size: 13.5px; }
 body.portrait .caption { min-height: 52px; }
 body.portrait .stage-name { font-size: 15px; }
 body.portrait .controls { gap: 6px 8px; padding: 8px 0 4px; }
@@ -136,6 +145,9 @@ body.portrait .controls button, body.portrait .controls select { height: 32px; p
 body.portrait .speed input { width: 80px; }
 body.portrait .speed > span { display: none; }
 body.portrait .scoreboard { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
+.scoreboard .x { position: absolute; top: 8px; right: 8px; height: 26px; width: 26px; padding: 0; justify-content: center; font-size: 15px; color: var(--ink2); background: transparent; border-color: transparent; }
+body.scored:not(.film) .caption { visibility: hidden; }
+body.film .scoreboard .x { display: none; }
 body.portrait .ticker { height: 24px; margin-top: 4px; font-size: 12px; }
 body.portrait .stats .count b { font-size: 18px; }
 
@@ -166,7 +178,7 @@ body.film .caption { min-height: 100px; }
 body.film .segbar .seg { height: 6px; }
 body.film .verify .vbadge { font-size: 24px; padding: 16px 24px; border-radius: 10px; }
 body.film .verify .rtag { font-size: 14px; }
-body.film .scoreboard { bottom: 50%; transform: translate(-50%, 50%); padding: 26px 34px; min-width: 760px; }
+body.film .scoreboard { padding: 26px 34px; min-width: 760px; }
 body.film .scoreboard td { font-size: 20px; padding: 10px 14px 10px 0; }
 body.film .scoreboard td.n { font-size: 28px; }
 body.film .scoreboard td.who { font-size: 16px; }
@@ -182,3 +194,7 @@ body.film.portrait .arena { gap: 24px; }
 body.film.portrait .scoreboard { min-width: 900px; }
 body.film.portrait .ticker { font-size: 19px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { .verify.punch .vbadge { animation: none; } }
+/* film: badge punch and scoreboard fades are driven by the film clock in JS, not CSS */
+body.film .verify.punch .vbadge { animation: none; }
+body.film .scoreboard { bottom: 96px; transform: translateX(-50%); }
+body.film.portrait .scoreboard { bottom: auto; top: 50%; transform: translate(-50%, -50%); }

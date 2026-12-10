@@ -3,6 +3,7 @@
 // viewports of a single canvas.
 
 import * as THREE from 'three';
+import { REFLECT } from './cubies.js';
 
 export function createRenderer(canvas, { preserveDrawingBuffer = false } = {}) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer, powerPreference: 'high-performance' });
@@ -56,8 +57,28 @@ function radialTexture(stops, size = 256) {
   return t;
 }
 
-let FLOOR_TEX = null, AO_TEX = null;
-export const FLOOR_Y = -2.05;
+let AO_TEX = null;
+const FLOOR_R = 7;
+
+/**
+ * Floor: dark, rough, translucent. Its alpha is computed analytically per fragment (no texture) and
+ * dithered, so the fade into the page background has no 8-bit banding rings: ~0.6 under the cube
+ * (the faint reflection shows through), falling smoothly to 0 at the rim.
+ */
+function floorMaterial() {
+  const m = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.8, metalness: 0, transparent: true, depthWrite: false, envMapIntensity: 0.25, dithering: true });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec2 vFloorP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFloorP = position.xy / ' + FLOOR_R.toFixed(1) + ';');
+    sh.fragmentShader = 'varying vec2 vFloorP;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>',
+      `#include <alphamap_fragment>
+  float fr = length(vFloorP);
+  float fn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  diffuseColor.a *= 0.62 * (1.0 - smoothstep(0.22, 1.0, fr)) + (fn - 0.5) / 160.0;`);
+  };
+  m.customProgramCacheKey = () => 'floor-v1';
+  return m;
+}
+export const FLOOR_Y = -1.74;
 
 /** One stage: scene + camera + lights + floor; holds a CubeView group. */
 export class Stage {
@@ -92,24 +113,18 @@ export class Stage {
 
     // Floor: a dark, slightly translucent disc (the mirrored cube shows through it faintly),
     // a shadow catcher, and a soft contact-AO blob directly under the cube.
-    // Floor alpha: ~0.80 under the cube (a faint reflection shows through), ~0.96 a little further
-    // out (the reflection fades), then fading to fully transparent at the rim so the floor melts
-    // into the page background with no hard edge.
-    FLOOR_TEX ||= radialTexture([[0, 'rgb(204,204,204)'], [0.3, 'rgb(225,225,225)'], [0.46, 'rgb(246,246,246)'], [0.6, 'rgb(240,240,240)'], [0.8, 'rgb(110,110,110)'], [1, 'rgb(0,0,0)']]);
-    AO_TEX ||= radialTexture([[0, 'rgba(0,0,0,0.85)'], [0.45, 'rgba(0,0,0,0.45)'], [1, 'rgba(0,0,0,0)']]);
-    this.floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 96), new THREE.MeshStandardMaterial({
-      color: 0x141518, roughness: 0.6, metalness: 0.0, transparent: true, opacity: 1, alphaMap: FLOOR_TEX, depthWrite: false, envMapIntensity: 0.4,
-    }));
+    AO_TEX ||= radialTexture([[0, 'rgba(0,0,0,0.85)'], [0.45, 'rgba(0,0,0,0.45)'], [1, 'rgba(0,0,0,0)']], 512);
+    this.floor = new THREE.Mesh(new THREE.CircleGeometry(FLOOR_R, 96), floorMaterial());
     this.floor.rotation.x = -Math.PI / 2;
     this.floor.position.y = FLOOR_Y;
     this.floor.receiveShadow = true;
     this.scene.add(this.floor);
-    this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.5, transparent: true, depthWrite: false }));
+    this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.38, transparent: true, depthWrite: false, dithering: true }));
     this.shadow.rotation.x = -Math.PI / 2;
     this.shadow.position.y = FLOOR_Y + 0.002;
     this.shadow.receiveShadow = true;
     this.scene.add(this.shadow);
-    this.ao = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4), new THREE.MeshBasicMaterial({ map: AO_TEX, transparent: true, depthWrite: false, toneMapped: false }));
+    this.ao = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4), new THREE.MeshBasicMaterial({ map: AO_TEX, transparent: true, depthWrite: false, toneMapped: false, dithering: true }));
     this.ao.rotation.x = -Math.PI / 2;
     this.ao.position.y = FLOOR_Y + 0.004;
     this.scene.add(this.ao);
@@ -134,11 +149,14 @@ export class Stage {
       this.root.scale.y = -1;
       this.root.position.y = 2 * FLOOR_Y;
       this.floor.visible = this.shadow.visible = this.ao.visible = false;
+      REFLECT.uMirror.value = 1;
+      REFLECT.uFloorY.value = FLOOR_Y;
       // (keep castShadow on: toggling it would force a shader recompile every frame)
       renderer.shadowMap.autoUpdate = false;
       renderer.shadowMap.needsUpdate = false;
       renderer.render(this.scene, this.camera);
       renderer.shadowMap.autoUpdate = true;
+      REFLECT.uMirror.value = 0;
       this.root.scale.y = 1;
       this.root.position.y = 0;
       this.floor.visible = this.shadow.visible = this.ao.visible = true;
