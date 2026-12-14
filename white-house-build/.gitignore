@@ -5,3 +5,4 @@ render/frames_*/
 render/*.wav
 render/*.log
 render/mix_graph.txt
+render/preview/
