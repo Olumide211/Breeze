@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 for fmt in 16x9 9x16; do
   n=$(ls render/frames_$fmt | grep -c '^f[0-9]*\.png$'); [ "$n" = 2520 ] || { echo "frames_$fmt has $n/2520 frames"; exit 1; }
   ffmpeg -y -hide_banner -loglevel error -framerate 60 -i render/frames_$fmt/f%05d.png -i render/mix.wav \
-    -map 0:v -map 1:a -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -r 60 \
+    -map 0:v -map 1:a -c:v libx264 -preset slow -crf 18 -profile:v high -pix_fmt yuv420p -r 60 \
     -x264-params keyint=120:min-keyint=60 -c:a aac -b:a 192k -ar 48000 -t 42 -movflags +faststart white-house-build_$fmt.mp4
   echo "== white-house-build_$fmt.mp4"
   ffprobe -v error -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_frames,duration,start_time -of compact=p=0 white-house-build_$fmt.mp4
