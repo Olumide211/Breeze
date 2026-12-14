@@ -1,0 +1,7 @@
+# private style reference from the pack README: "for your eyes only, don't post"
+reference/style-cathedral-frames*/
+# render intermediates
+render/frames_*/
+render/*.wav
+render/*.log
+render/mix_graph.txt
